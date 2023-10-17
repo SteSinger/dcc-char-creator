@@ -20,7 +20,7 @@ namespace DccCharCreator.core.CharacterData
         public Rasse Rasse { get; set; }
 
         private const string FileName = "berufe.xml";
-        private static readonly Lazy<Dictionary<int, Beruf>> Berufe = new Lazy<Dictionary<int, Beruf>>(Load);
+        private static readonly Lazy<Dictionary<int, Beruf>> Berufe = new(Load);
 
         public static Beruf Random(IW100 berufDice)
         {

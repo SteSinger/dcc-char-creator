@@ -1,8 +1,6 @@
 ﻿using DccCharCreator.core.Würfel;
 using DccCharCreator.core.Zauberbuch;
-using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace DccCharCreator.core.CharacterData.Klasse
 {
@@ -29,10 +27,10 @@ namespace DccCharCreator.core.CharacterData.Klasse
 
             Startkapital = $"{startGold} GM";
 
-            var würfelFactory = new WürfelFactory(random);
+            var würfelFactory = new WürfelFactory(Random);
             var zauberFactory = new ZauberFactory(würfelFactory);
 
-            Zauberbuch = zauberFactory.ElfenZauberErstellen(stufe, Character.Attribute.Intelligenz.Value, random);
+            Zauberbuch = zauberFactory.ElfenZauberErstellen(stufe, Character.Attribute.Intelligenz.Value, Random);
         }
 
         protected override int ReflexLookup(int stufe) => stufe switch

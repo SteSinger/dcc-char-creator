@@ -1,12 +1,8 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using DccCharCreator.pdf;
 using System;
-using System.Collections.Generic;
-using System.Text;
 using DccCharCreator.core;
 using DccCharCreator.core.CharacterData.Klasse;
 using System.IO;
-using System.Diagnostics;
 
 namespace DccCharCreator.pdf.Tests
 {

@@ -2,9 +2,6 @@
 using DccCharCreator.core.Würfel;
 using DccCharCreator.core.Zauberbuch;
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
 using System.Linq;
 
 namespace dcc_char_creator_cli

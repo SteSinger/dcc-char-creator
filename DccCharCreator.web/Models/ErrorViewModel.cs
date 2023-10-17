@@ -1,5 +1,3 @@
-using System;
-
 namespace DccCharCreator.web.Models
 {
     public class ErrorViewModel

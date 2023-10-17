@@ -14,7 +14,7 @@ namespace DccCharCreator.core.CharacterData
         public int Bonus { get; set; }
 
         private const string fileName = "geburtszeichen.xml";
-        private static Lazy<Dictionary<int, Geburtszeichen>> GeburtszeichenDict = new Lazy<Dictionary<int, Geburtszeichen>>(Load);
+        private static Lazy<Dictionary<int, Geburtszeichen>> GeburtszeichenDict = new(Load);
 
         public Geburtszeichen()
         {

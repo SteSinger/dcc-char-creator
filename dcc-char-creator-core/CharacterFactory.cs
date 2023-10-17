@@ -1,19 +1,12 @@
 ﻿using DccCharCreator.core.CharacterData;
 using DccCharCreator.core.Würfel;
 using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace DccCharCreator.core
 {
-    public class CharacterFactory
+    public record CharacterFactory(Random random)
     {
-        private readonly Random _random;
-
-        public CharacterFactory(Random random)
-        {
-            _random = random;
-        }
+        private readonly Random _random = random;
 
         public Character Default()
         {

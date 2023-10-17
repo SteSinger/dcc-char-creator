@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DccCharCreator.core.CharacterData.Klasse
+﻿namespace DccCharCreator.core.CharacterData.Klasse
 {
     public class Zwerg : KlasseBase
     {

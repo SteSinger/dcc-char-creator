@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace DccCharCreator.core.Zauberbuch
 {
@@ -10,7 +9,7 @@ namespace DccCharCreator.core.Zauberbuch
         public string Beschreibung { get; set; } = string.Empty;
 
         private const string FileName = "launendermagie.xml";
-        private static readonly Lazy<Dictionary<int, LauneDerMagie>> launen = new Lazy<Dictionary<int, LauneDerMagie>>(Load);
+        private static readonly Lazy<Dictionary<int, LauneDerMagie>> launen = new(Load);
         public static LauneDerMagie Get(int wurf)
         {
             return launen.Value[wurf];

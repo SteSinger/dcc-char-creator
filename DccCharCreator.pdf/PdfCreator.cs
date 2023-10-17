@@ -1,12 +1,9 @@
 ﻿using DccCharCreator.core.CharacterData;
 using DccCharCreator.core.CharacterData.Klasse;
-using DccCharCreator.core.Zauberbuch;
 using PdfSharpCore.Pdf;
 using PdfSharpCore.Pdf.AcroForms;
 using PdfSharpCore.Pdf.Advanced;
 using PdfSharpCore.Pdf.IO;
-using System;
-using System.Collections.Generic;
 using System.IO;
 
 namespace DccCharCreator.pdf
@@ -118,11 +115,9 @@ namespace DccCharCreator.pdf
                         foreach (string itemKey in objects.Elements.Keys)
                         {
                             PdfItem item = objects.Elements[itemKey];
-                            PdfReference reference = item as PdfReference;
-                            if (reference != null)
+                            if (item is PdfReference reference)
                             {
-                                PdfDictionary xObject = reference.Value as PdfDictionary;
-                                if (xObject != null && xObject.Elements.GetString("/Subtype") == "/Image")
+                                if (reference.Value is PdfDictionary xObject && xObject.Elements.GetString("/Subtype") == "/Image")
                                 {
                                     pdf.Internals.RemoveObject((PdfObject)reference.Value); // remove image from internal document table
                                     objects.Elements.Remove(itemKey); // remove image from page resource

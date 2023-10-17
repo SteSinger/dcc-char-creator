@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ArrayOfBeruf xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<ArrayOfBeruf xmlns:xsd="http://www.w3.org/2001/XMLSchema">
   <Beruf>
     <Wurf>1</Wurf>
     <Name>Alchemist</Name>
@@ -394,7 +394,7 @@
   </Beruf>
   <Beruf>
     <Wurf>50</Wurf>
-    <Name>Buttenmann/-frau</Name>
+    <Name>Buttenmann</Name>
     <Startwaffe>Handschaufel (wie Dolch)</Startwaffe>
     <Schaden>1W4</Schaden>
     <Handelsware>Sack gesammelter Notdurft</Handelsware>
@@ -554,7 +554,7 @@
   </Beruf>
   <Beruf>
     <Wurf>70</Wurf>
-    <Name>Vertragsknecht</Name>
+    <Name>Schuldknecht</Name>
     <Startwaffe>Stab</Startwaffe>
     <Schaden>1W4</Schaden>
     <Handelsware>Anhänger</Handelsware>

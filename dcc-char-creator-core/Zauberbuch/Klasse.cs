@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DccCharCreator.core.Zauberbuch
+﻿namespace DccCharCreator.core.Zauberbuch
 {
     public enum Klasse
     {

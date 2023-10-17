@@ -6,14 +6,9 @@ using System.Linq;
 
 namespace DccCharCreator.core.Zauberbuch
 {
-    public class ZauberFactory
+    public class ZauberFactory(IWürfelFactory würfelFactory)
     {
-        private readonly IWürfelFactory würfelFactory;
-
-        public ZauberFactory(IWürfelFactory würfelFactory)
-        {
-            this.würfelFactory = würfelFactory;
-        }
+        private readonly IWürfelFactory würfelFactory = würfelFactory;
 
         public IList<Zauber> ZauberkundigenZauberErstellen(int stufe, int glueckMod, int intelligenz, Random random)
         {
@@ -22,7 +17,7 @@ namespace DccCharCreator.core.Zauberbuch
                 throw new ArgumentOutOfRangeException(nameof(stufe), "Muss zwischen 1 und 10 liegen.");
             }
 
-            Zauber zauberErstellen(ZauberTemplate zt) => new Zauber(zt)
+            Zauber zauberErstellen(ZauberTemplate zt) => new(zt)
             {
                 LaunenDerMagie = CreateLaunenDerMagie(glueckMod),
                 Manifestation = GetManifestation(zt)
@@ -70,7 +65,7 @@ namespace DccCharCreator.core.Zauberbuch
         public IList<Zauber> ElfenZauberErstellen(int stufe, int intelligenz, Random random)
         {
             Zauber zauberErstellen(ZauberTemplate zt) =>
-                new Zauber(zt)
+                new(zt)
                 {
                     LaunenDerMagie = CreateLaunenDerMagie(0), // Glück wird erstmal nicht angerechnet bei Elfen. Das Regelwerk ist da nicht ganz eindeutig.
                     Manifestation = GetManifestation(zt)
@@ -98,7 +93,7 @@ namespace DccCharCreator.core.Zauberbuch
                 throw new ArgumentOutOfRangeException(nameof(stufe), "Muss zwischen 1 und 10 liegen.");
             }
 
-            Func<ZauberTemplate, Zauber> zauberErstellen = x =>
+            Zauber zauberErstellen(ZauberTemplate x)
             {
                 var zauber = new Zauber(x)
                 {
@@ -113,13 +108,13 @@ namespace DccCharCreator.core.Zauberbuch
                     zauber.LaunenDerMagie = new List<LauneDerMagie>();
                 }
                 return zauber;
-            };
+            }
 
             var anzahlZauber = AnzahlKlerikerZauber(stufe);
             return Enumerable.Range(1, 5).SelectMany(x => Shuffle(ZauberTemplate.Get(Zaubertyp.Klerikerzauber, x), random).Select(zauberErstellen).Take(anzahlZauber[x])).ToList();
         }
 
-        private ZauberProStufe AnzahlElfZauber(int stufe, int intelligenz)
+        private static ZauberProStufe AnzahlElfZauber(int stufe, int intelligenz)
         {
             var (zauberProStufe, maxZaubergrad) = stufe switch
             {
@@ -140,7 +135,7 @@ namespace DccCharCreator.core.Zauberbuch
 
        
 
-        private ZauberProStufe AnzahlKlerikerZauber(int stufe) => stufe switch
+        private static ZauberProStufe AnzahlKlerikerZauber(int stufe) => stufe switch
         {
             1 => new ZauberProStufe(4, 0, 0, 0, 0),
             2 => new ZauberProStufe(5, 0, 0, 0, 0),
@@ -155,7 +150,7 @@ namespace DccCharCreator.core.Zauberbuch
             _ => new ZauberProStufe(0, 0, 0, 0, 0)
         };
 
-        private ZauberProStufe AnzahlZauberkundigenZauber(int stufe, int intelligenz)
+        private static ZauberProStufe AnzahlZauberkundigenZauber(int stufe, int intelligenz)
         {
             var (zauberProStufe, maxZaubergrad) = stufe switch
             {
@@ -174,39 +169,23 @@ namespace DccCharCreator.core.Zauberbuch
             return ZauberIntelligenz(intelligenz, zauberProStufe, maxZaubergrad);
         }
 
-        private ZauberProStufe ZauberIntelligenz(int intelligenz, ZauberProStufe zauberProStufe, int maxZaubergrad)
+        private static ZauberProStufe ZauberIntelligenz(int intelligenz, ZauberProStufe zauberProStufe, int maxZaubergrad)
         {
-            switch (intelligenz)
+            return intelligenz switch
             {
-                case 4:
-                case 5:
-                    return CalculateZauberProStufe(zauberProStufe, -2, 1);
-                case 6:
-                case 7:
-                    return CalculateZauberProStufe(zauberProStufe, -1, 1);
-                case 8:
-                case 9:
-                    return CalculateZauberProStufe(zauberProStufe, 0, Math.Min(2, maxZaubergrad));
-                case 10:
-                case 11:
-                    return CalculateZauberProStufe(zauberProStufe, 0, Math.Min(3, maxZaubergrad));
-                case 12:
-                case 13:
-                    return CalculateZauberProStufe(zauberProStufe, 0, Math.Min(4, maxZaubergrad));
-                case 14:
-                    return CalculateZauberProStufe(zauberProStufe, 1, Math.Min(4, maxZaubergrad));
-                case 15:
-                case 16:
-                    return CalculateZauberProStufe(zauberProStufe, 1, Math.Min(5, maxZaubergrad));
-                case 17:
-                case 18:
-                    return CalculateZauberProStufe(zauberProStufe, 2, Math.Min(5, maxZaubergrad));
-                default:
-                    return new ZauberProStufe(0, 0, 0, 0, 0);
-            }
+                4 or 5 => CalculateZauberProStufe(zauberProStufe, -2, 1),
+                6 or 7 => CalculateZauberProStufe(zauberProStufe, -1, 1),
+                8 or 9 => CalculateZauberProStufe(zauberProStufe, 0, Math.Min(2, maxZaubergrad)),
+                10 or 11 => CalculateZauberProStufe(zauberProStufe, 0, Math.Min(3, maxZaubergrad)),
+                12 or 13 => CalculateZauberProStufe(zauberProStufe, 0, Math.Min(4, maxZaubergrad)),
+                14 => CalculateZauberProStufe(zauberProStufe, 1, Math.Min(4, maxZaubergrad)),
+                15 or 16 => CalculateZauberProStufe(zauberProStufe, 1, Math.Min(5, maxZaubergrad)),
+                17 or 18 => CalculateZauberProStufe(zauberProStufe, 2, Math.Min(5, maxZaubergrad)),
+                _ => new ZauberProStufe(0, 0, 0, 0, 0),
+            };
         }
 
-        private ZauberProStufe CalculateZauberProStufe(ZauberProStufe zps, int modZauberMenge, int maxZauberGrad)
+        private static ZauberProStufe CalculateZauberProStufe(ZauberProStufe zps, int modZauberMenge, int maxZauberGrad)
         {
             zps.Stufe1 += modZauberMenge;
 
@@ -309,31 +288,21 @@ namespace DccCharCreator.core.Zauberbuch
             {
                 n--;
                 int k = random.Next(n + 1);
-                T value = list[k];
-                list[k] = list[n];
-                list[n] = value;
+                (list[n], list[k]) = (list[k], list[n]);
             }
 
             return list;
         }
 
-        private struct ZauberProStufe
+        private struct ZauberProStufe(int s1, int s2, int s3, int s4, int s5)
         {
-            public ZauberProStufe(int s1, int s2, int s3, int s4, int s5)
-            {
-                Stufe1 = s1;
-                Stufe2 = s2;
-                Stufe3 = s3;
-                Stufe4 = s4;
-                Stufe5 = s5;
-            }
-            public int Stufe1;
-            public int Stufe2;
-            public int Stufe3;
-            public int Stufe4;
-            public int Stufe5;
+            public int Stufe1 = s1;
+            public int Stufe2 = s2;
+            public int Stufe3 = s3;
+            public int Stufe4 = s4;
+            public int Stufe5 = s5;
 
-            public int this[int stufe]
+            public readonly int this[int stufe]
             {
                 get => stufe switch { 1 => Stufe1, 2 => Stufe2, 3 => Stufe3, 4 => Stufe4, 5 => Stufe5, _ => throw new IndexOutOfRangeException() };
             }

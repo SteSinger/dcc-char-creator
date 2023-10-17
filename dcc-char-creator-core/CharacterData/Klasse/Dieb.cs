@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DccCharCreator.core.CharacterData.Klasse
+﻿namespace DccCharCreator.core.CharacterData.Klasse
 {
     public class Dieb : KlasseBase
     {
@@ -37,7 +33,7 @@ namespace DccCharCreator.core.CharacterData.Klasse
 
         public string Glückswürfel => GlückswürfelLookup(Stufe);
 
-        private string GlückswürfelLookup(int stufe) => stufe switch
+        private static string GlückswürfelLookup(int stufe) => stufe switch
         {
             1 => "3",
             2 => "4",
@@ -152,7 +148,7 @@ namespace DccCharCreator.core.CharacterData.Klasse
             _ => 0,
         };
 
-        private static int progression00(int stufe) => stufe switch
+        private static int Progression00(int stufe) => stufe switch
         {
             1 => 0,
             2 => 0,
@@ -167,7 +163,7 @@ namespace DccCharCreator.core.CharacterData.Klasse
             _ => 0
         };
 
-        private static int progression0(int stufe) => stufe switch
+        private static int Progression0(int stufe) => stufe switch
         {
             1 => 0,
             2 => 1,
@@ -182,7 +178,7 @@ namespace DccCharCreator.core.CharacterData.Klasse
             _ => 0
         };
 
-        private static int progression1(int stufe) => stufe switch
+        private static int Progression1(int stufe) => stufe switch
         {
             1 => 1,
             2 => 3,
@@ -197,7 +193,7 @@ namespace DccCharCreator.core.CharacterData.Klasse
             _ => 0
         };
 
-        private static int progression3(int stufe) => stufe switch
+        private static int Progression3(int stufe) => stufe switch
         {
             1 => 3,
             2 => 5,
@@ -214,107 +210,107 @@ namespace DccCharCreator.core.CharacterData.Klasse
 
         public int HinterhältigerAngriff => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression1(Stufe),
-            Gesinnung.Chaotisch => progression3(Stufe),
-            Gesinnung.Neutral => progression0(Stufe),
+            Gesinnung.Rechtschaffen => Progression1(Stufe),
+            Gesinnung.Chaotisch => Progression3(Stufe),
+            Gesinnung.Neutral => Progression0(Stufe),
             _ => 0
 
         };
         public int LautlosSchleichen => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression1(Stufe),
-            Gesinnung.Chaotisch => progression3(Stufe),
-            Gesinnung.Neutral => progression3(Stufe),
+            Gesinnung.Rechtschaffen => Progression1(Stufe),
+            Gesinnung.Chaotisch => Progression3(Stufe),
+            Gesinnung.Neutral => Progression3(Stufe),
             _ => 0
 
         };
 
         public int ImSchattenVerstecken => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression3(Stufe),
-            Gesinnung.Chaotisch => progression1(Stufe),
-            Gesinnung.Neutral => progression1(Stufe),
+            Gesinnung.Rechtschaffen => Progression3(Stufe),
+            Gesinnung.Chaotisch => Progression1(Stufe),
+            Gesinnung.Neutral => Progression1(Stufe),
             _ => 0
 
         };
 
         public int Taschendiebstahl => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression1(Stufe),
-            Gesinnung.Chaotisch => progression0(Stufe),
-            Gesinnung.Neutral => progression3(Stufe),
+            Gesinnung.Rechtschaffen => Progression1(Stufe),
+            Gesinnung.Chaotisch => Progression0(Stufe),
+            Gesinnung.Neutral => Progression3(Stufe),
             _ => 0
 
         };
 
         public int Fassadenklettern => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression3(Stufe),
-            Gesinnung.Chaotisch => progression1(Stufe),
-            Gesinnung.Neutral => progression3(Stufe),
+            Gesinnung.Rechtschaffen => Progression3(Stufe),
+            Gesinnung.Chaotisch => Progression1(Stufe),
+            Gesinnung.Neutral => Progression3(Stufe),
             _ => 0
 
         };
 
         public int SchlösserKnacken => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression1(Stufe),
-            Gesinnung.Chaotisch => progression1(Stufe),
-            Gesinnung.Neutral => progression1(Stufe),
+            Gesinnung.Rechtschaffen => Progression1(Stufe),
+            Gesinnung.Chaotisch => Progression1(Stufe),
+            Gesinnung.Neutral => Progression1(Stufe),
             _ => 0
 
         };
 
         public int FallenEntdecken => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression3(Stufe),
-            Gesinnung.Chaotisch => progression1(Stufe),
-            Gesinnung.Neutral => progression1(Stufe),
+            Gesinnung.Rechtschaffen => Progression3(Stufe),
+            Gesinnung.Chaotisch => Progression1(Stufe),
+            Gesinnung.Neutral => Progression1(Stufe),
             _ => 0
 
         };
 
         public int FallenEntschärfen => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression3(Stufe),
-            Gesinnung.Chaotisch => progression0(Stufe),
-            Gesinnung.Neutral => progression1(Stufe),
+            Gesinnung.Rechtschaffen => Progression3(Stufe),
+            Gesinnung.Chaotisch => Progression0(Stufe),
+            Gesinnung.Neutral => Progression1(Stufe),
             _ => 0
 
         };
 
         public int UrkundeFälschen => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression00(Stufe),
-            Gesinnung.Chaotisch => progression00(Stufe),
-            Gesinnung.Neutral => progression3(Stufe),
+            Gesinnung.Rechtschaffen => Progression00(Stufe),
+            Gesinnung.Chaotisch => Progression00(Stufe),
+            Gesinnung.Neutral => Progression3(Stufe),
             _ => 0
 
         };
 
         public int Verkleiden => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression0(Stufe),
-            Gesinnung.Chaotisch => progression3(Stufe),
-            Gesinnung.Neutral => progression00(Stufe),
+            Gesinnung.Rechtschaffen => Progression0(Stufe),
+            Gesinnung.Chaotisch => Progression3(Stufe),
+            Gesinnung.Neutral => Progression00(Stufe),
             _ => 0
 
         };
 
         public int SprachenLesen => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression00(Stufe),
-            Gesinnung.Chaotisch => progression00(Stufe),
-            Gesinnung.Neutral => progression0(Stufe),
+            Gesinnung.Rechtschaffen => Progression00(Stufe),
+            Gesinnung.Chaotisch => Progression00(Stufe),
+            Gesinnung.Neutral => Progression0(Stufe),
             _ => 0
 
         };
 
         public int GiftMischen => Gesinnung switch
         {
-            Gesinnung.Rechtschaffen => progression0(Stufe),
-            Gesinnung.Chaotisch => progression3(Stufe),
-            Gesinnung.Neutral => progression00(Stufe),
+            Gesinnung.Rechtschaffen => Progression0(Stufe),
+            Gesinnung.Chaotisch => Progression3(Stufe),
+            Gesinnung.Neutral => Progression00(Stufe),
             _ => 0
 
         };

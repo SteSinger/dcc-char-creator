@@ -1,8 +1,6 @@
 ﻿using DccCharCreator.core.Würfel;
 using DccCharCreator.core.Zauberbuch;
-using System;
 using System.Collections.Generic;
-using System.Text;
 
 namespace DccCharCreator.core.CharacterData.Klasse
 {
@@ -10,10 +8,10 @@ namespace DccCharCreator.core.CharacterData.Klasse
     {
         public Kleriker(int seed, int charakterNummer, int stufe, Gesinnung gesinnung) : base(seed, charakterNummer, stufe, 8, gesinnung)
         {
-            var würfelFactory = new WürfelFactory(random);
+            var würfelFactory = new WürfelFactory(Random);
             var zauberFactory = new ZauberFactory(würfelFactory);
 
-            Zauberbuch = zauberFactory.KlerikerZauberErstellen(stufe, Character.Attribute.Glück.Modifikator, false, random);
+            Zauberbuch = zauberFactory.KlerikerZauberErstellen(stufe, Character.Attribute.Glück.Modifikator, false, Random);
 
             var startGold = base.wf.W(20, 4) + stufe switch
             {

@@ -20,7 +20,7 @@ namespace DccCharCreator.web.Controllers
                 return RedirectToAction(nameof(Index));
             }
 
-            Random random = new Random();
+            Random random = new();
             var würfelFactory = new WürfelFactory(random);
             var zauberFactory = new ZauberFactory(würfelFactory);
 

@@ -18,7 +18,7 @@ namespace DccCharCreator.web
             var factory = new CharacterFactory(random);
             var c = new CharacterViewModel
             {
-                Characters = new[] { factory.Default(), factory.Default(), factory.Default(), factory.Default() },
+                Characters = [factory.Default(), factory.Default(), factory.Default(), factory.Default()],
                 Seed = seed
             };
 
@@ -33,7 +33,7 @@ namespace DccCharCreator.web
             var factory = new CharacterFactory(random);
             var c = new CharacterViewModel
             {
-                Characters = new[] { factory.Default(), factory.Default(), factory.Default(), factory.Default() },
+                Characters = [factory.Default(), factory.Default(), factory.Default(), factory.Default()],
                 Seed = seed
             };
 

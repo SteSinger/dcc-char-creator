@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 
 namespace DccCharCreator.core.CharacterData
 {
@@ -13,7 +12,7 @@ namespace DccCharCreator.core.CharacterData
         public string Preis { get; set; } = string.Empty;
 
         private const string fileName = "ausruestung.xml";
-        private static readonly Lazy<Dictionary<int, Ausrüstung>> Handelswaren = new Lazy<Dictionary<int, Ausrüstung>>(Load());
+        private static readonly Lazy<Dictionary<int, Ausrüstung>> Handelswaren = new(Load());
 
         public static Ausrüstung Random(IW24 würfel)
         {

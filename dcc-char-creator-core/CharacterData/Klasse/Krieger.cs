@@ -1,9 +1,4 @@
-﻿using DccCharCreator.core.Würfel;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace DccCharCreator.core.CharacterData.Klasse
+﻿namespace DccCharCreator.core.CharacterData.Klasse
 {
     public class Krieger : KlasseBase
     {
@@ -88,7 +83,7 @@ namespace DccCharCreator.core.CharacterData.Klasse
                 (_, _) => ""
             };
 
-        private string[] KritBereicheLookup = new[] { "19-20", "19-20", "19-20", "19-20", "18-20", "18-20", "18-20", "18-20", "17-20", "17-20" };
+        private string[] KritBereicheLookup = ["19-20", "19-20", "19-20", "19-20", "18-20", "18-20", "18-20", "18-20", "17-20", "17-20"];
         protected override string KritWürfelLookup(int stufe) => stufe switch
         {
             1 => "1W12",

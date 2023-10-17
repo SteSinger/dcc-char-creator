@@ -39,8 +39,8 @@ namespace DccCharCreator.core.CharacterData
         {
             var sb = new StringBuilder();
             sb.Append("Attribute: ").AppendLine(Attribute.ToString());
-            sb.Append("TP: ").Append(Trefferpunkte.ToString());
-            sb.Append(" RK: ").Append(Rüstungsklasse.ToString());
+            sb.Append("TP: ").Append(Trefferpunkte);
+            sb.Append(" RK: ").Append(Rüstungsklasse);
             sb.Append(" INI: ").AppendLine(Initiative);
             sb.Append("Beruf: ").AppendLine(Beruf.ToString());
             sb.Append("Geburtszeichen: ").AppendLine(Geburtszeichen.ToString());
