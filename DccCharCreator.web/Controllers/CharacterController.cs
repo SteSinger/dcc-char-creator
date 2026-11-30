@@ -42,38 +42,22 @@ namespace DccCharCreator.web
 
         public IActionResult Pdf(int seed, int character, Klasse klasse, int stufe, Gesinnung gesinnung)
         {
-            MemoryStream ms = null;
-            switch (klasse)
+            MemoryStream? ms = klasse switch
             {
-                case Klasse.Dieb:
-                    var dieb = new Dieb(seed, character, stufe, gesinnung);
-                    ms = PdfCreator.ErzeugeDiebBogen(dieb);
-                    break;
-                case Klasse.Elf:
-                    var elf = new Elf(seed, character, stufe, gesinnung);
-                    ms = PdfCreator.ErzeugeElfBogen(elf);
-                    break;
-                case Klasse.Halbling:
-                    var halbling = new Halbling(seed, character, stufe, gesinnung);
-                    ms = PdfCreator.ErzeugeHalblingBogen(halbling);
-                    break;
-                case Klasse.Kleriker:
-                    var kleriker = new Kleriker(seed, character, stufe, gesinnung);
-                    ms = PdfCreator.ErzeugeKlerikerBogen(kleriker);
-                    break;
-                case Klasse.Krieger:
-                    var krieger = new Krieger(seed, character, stufe, gesinnung);
-                    ms = PdfCreator.ErzeugeKriegerBogen(krieger);
-                    break;
-                case Klasse.Zauberkundiger:
-                    var zauberkundiger = new Zauberkundiger(seed, character, stufe, gesinnung);
-                    ms = PdfCreator.ErzeugeZauberkundigerBogen(zauberkundiger);
-                    break;
-                case Klasse.Zwerg:
-                    var zwerg = new Zwerg(seed, character, stufe, gesinnung);
-                    ms = PdfCreator.ErzeugeZwergBogen(zwerg);
-                    break;
+                Klasse.Dieb => PdfCreator.ErzeugeDiebBogen(new Dieb(seed, character, stufe, gesinnung)),
+                Klasse.Elf => PdfCreator.ErzeugeElfBogen(new Elf(seed, character, stufe, gesinnung)),
+                Klasse.Halbling => PdfCreator.ErzeugeHalblingBogen(new Halbling(seed, character, stufe, gesinnung)),
+                Klasse.Kleriker => PdfCreator.ErzeugeKlerikerBogen(new Kleriker(seed, character, stufe, gesinnung)),
+                Klasse.Krieger => PdfCreator.ErzeugeKriegerBogen(new Krieger(seed, character, stufe, gesinnung)),
+                Klasse.Zauberkundiger => PdfCreator.ErzeugeZauberkundigerBogen(new Zauberkundiger(seed, character, stufe, gesinnung)),
+                Klasse.Zwerg => PdfCreator.ErzeugeZwergBogen(new Zwerg(seed, character, stufe, gesinnung)),
+                _ => null
             };
+
+            if (ms is null)
+            {
+                return BadRequest();
+            }
 
             return File(ms, "application/pdf", $"Charakterbogen_{klasse}_{seed}_{character}.pdf");
         }

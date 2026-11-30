@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <LangVersion>default</LangVersion>
     <Nullable>enable</Nullable>
   </PropertyGroup>
@@ -29,7 +29,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="PdfSharpCore" Version="1.3.65" />
+    <!-- PDFsharp ab 6.5.0 steht unter AGPL-3.0; 6.2.x ist die letzte MIT-Version -->
+    <PackageReference Include="PDFsharp" Version="6.2.4" />
+    <!-- Override: PDFsharp zieht System.Security.Cryptography.Pkcs 8.0.1 mit bekannten Sicherheitslücken -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>

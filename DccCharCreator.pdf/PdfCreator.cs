@@ -1,23 +1,27 @@
 ﻿using DccCharCreator.core.CharacterData;
 using DccCharCreator.core.CharacterData.Klasse;
-using PdfSharpCore.Pdf;
-using PdfSharpCore.Pdf.AcroForms;
-using PdfSharpCore.Pdf.Advanced;
-using PdfSharpCore.Pdf.IO;
+using PdfSharp.Fonts;
+using PdfSharp.Pdf;
+using PdfSharp.Pdf.AcroForms;
+using PdfSharp.Pdf.Advanced;
+using PdfSharp.Pdf.IO;
+using System;
 using System.IO;
 
 namespace DccCharCreator.pdf
 {
     public static class PdfCreator
     {
+        static PdfCreator()
+        {
+            GlobalFontSettings.FontResolver ??= new SystemFontResolver();
+        }
+
         public static MemoryStream ErzeugeZwergBogen(Zwerg zwerg)
         {
-            var assembly = typeof(PdfCreator).Assembly;
-            using var zwergBogen = assembly.GetManifestResourceStream("DccCharCreator.pdf.Resources.DCC_Zwerg_ausfüllbar.pdf");
-            using var pdf = PdfReader.Open(zwergBogen);
-            SetNeedAppearances(pdf);
+            using var pdf = OpenTemplate("DCC_Zwerg_ausfüllbar.pdf");
 
-            FillZwerg(zwerg, pdf.AcroForm);
+            FillZwerg(zwerg, pdf.AcroForm!);
 
             var stream = new MemoryStream();
             pdf.Save(stream, false);
@@ -30,18 +34,15 @@ namespace DccCharCreator.pdf
             var fields = form.Fields;
             FillBase(fields, zwerg);
 
-            fields["Klasse"].Value = new PdfString("Zwerg");
+            fields.Set("Klasse", "Zwerg");
             //Sternzeichen muss noch gesetzt werden.
         }
 
         public static MemoryStream ErzeugeHalblingBogen(Halbling halbling)
         {
-            var assembly = typeof(PdfCreator).Assembly;
-            using var halblingBogen = assembly.GetManifestResourceStream("DccCharCreator.pdf.Resources.DCC_Halbling_ausfüllbar.pdf");
-            using var pdf = PdfReader.Open(halblingBogen);
-            SetNeedAppearances(pdf);
+            using var pdf = OpenTemplate("DCC_Halbling_ausfüllbar.pdf");
 
-            FillHalbling(halbling, pdf.AcroForm);
+            FillHalbling(halbling, pdf.AcroForm!);
 
             var stream = new MemoryStream();
             pdf.Save(stream, false);
@@ -54,19 +55,16 @@ namespace DccCharCreator.pdf
             var fields = form.Fields;
             FillBase(fields, halbling);
 
-            fields["Klasse"].Value = new PdfString("Halbling");
-            fields["Schleichen"].Value = new PdfString(halbling.SchleichenVerstecken.ToString());
+            fields.Set("Klasse", "Halbling");
+            fields.Set("Schleichen", halbling.SchleichenVerstecken.ToString());
             
         }
 
         public static MemoryStream ErzeugeElfBogen(Elf elf)
         {
-            var assembly = typeof(PdfCreator).Assembly;
-            using var elfBogen = assembly.GetManifestResourceStream("DccCharCreator.pdf.Resources.DCC_Elf_ausfüllbar.pdf");
-            using var pdf = PdfReader.Open(elfBogen);
-            SetNeedAppearances(pdf);
+            using var pdf = OpenTemplate("DCC_Elf_ausfüllbar.pdf");
 
-            FillElf(elf, pdf.AcroForm);
+            FillElf(elf, pdf.AcroForm!);
 
             var stream = new MemoryStream();
             pdf.Save(stream, false);
@@ -79,42 +77,39 @@ namespace DccCharCreator.pdf
             var fields = form.Fields;
             FillBase(fields, elf);
 
-            fields["Klasse"].Value = new PdfString("Elf");
-            fields["BasisZauberwurf"].Value = new PdfString(elf.Zauberstufe.ToString());
+            fields.Set("Klasse", "Elf");
+            fields.Set("BasisZauberwurf", elf.Zauberstufe.ToString());
             //Sternzeichen muss noch gesetzt werden.
 
             var i = 0;
             foreach (var zauber in elf.Zauberbuch)
             {
                 i++;
-                fields[$"Zauber{i}"].Value = new PdfString($"{zauber.Name} S.{zauber.Seite}\n{zauber.Manifestation.Beschreibung}");
+                fields.Set($"Zauber{i}", $"{zauber.Name} S.{zauber.Seite}\n{zauber.Manifestation.Beschreibung}");
                 if (i == 8) break;
             }
         }
 
         public static MemoryStream ErzeugeZauberkundigerBogen(Zauberkundiger zauberkundiger)
         {
-            var assembly = typeof(PdfCreator).Assembly;
-            using var zauberkundigerBogen = assembly.GetManifestResourceStream("DccCharCreator.pdf.Resources.DCC_Zauberer_ausfüllbar.pdf");
-            using var pdf = PdfReader.Open(zauberkundigerBogen);
-            SetNeedAppearances(pdf);
+            using var pdf = OpenTemplate("DCC_Zauberer_ausfüllbar.pdf");
             
-            FillZauberkundiger(zauberkundiger, pdf.AcroForm);
+            FillZauberkundiger(zauberkundiger, pdf.AcroForm!);
 
             var leereSeiten = 4 - (zauberkundiger.Zauberbuch.Count / 4);
             for (var i = 0; i < leereSeiten; i++)
             {
                 var position = pdf.Pages.Count - 1;
                 var page = pdf.Pages[position];
-                PdfDictionary resource = page.Elements.GetDictionary("/Resources");
+                PdfDictionary? resource = page.Elements.GetDictionary("/Resources");
                 if (resource != null)
                 {
-                    PdfDictionary objects = resource.Elements.GetDictionary("/XObject");
+                    PdfDictionary? objects = resource.Elements.GetDictionary("/XObject");
                     if (objects != null)
                     {
                         foreach (string itemKey in objects.Elements.Keys)
                         {
-                            PdfItem item = objects.Elements[itemKey];
+                            PdfItem? item = objects.Elements[itemKey];
                             if (item is PdfReference reference)
                             {
                                 if (reference.Value is PdfDictionary xObject && xObject.Elements.GetString("/Subtype") == "/Image")
@@ -142,8 +137,8 @@ namespace DccCharCreator.pdf
             var fields = form.Fields;
             FillBase(fields, zauberkundiger);
 
-            fields["Klasse"].Value = new PdfString("Zauberkundiger");
-            fields["BasisZauberwurf"].Value = new PdfString(zauberkundiger.Zauberstufe.ToString());
+            fields.Set("Klasse", "Zauberkundiger");
+            fields.Set("BasisZauberwurf", zauberkundiger.Zauberstufe.ToString());
             //Sternzeichen muss noch gesetzt werden.
 
             var i = 0;
@@ -153,25 +148,22 @@ namespace DccCharCreator.pdf
                 if (i < 8)
                 {
                     i++;
-                    fields[$"Zauber{i}"].Value = new PdfString($"{zauber.Name} (S. {zauber.Seite})"); 
+                    fields.Set($"Zauber{i}", $"{zauber.Name} (S. {zauber.Seite})");
                 }
 
-                fields[$"Name{i}"].Value = new PdfString($"{zauber.Name}");
-                fields[$"Seite{i}"].Value = new PdfString($"{zauber.Seite}");
-                fields[$"LaunenDerMagie{i}"].Value = new PdfString($"{string.Join(", ", zauber.LaunenDerMagie)}");
-                fields[$"Manifestation{i}"].Value = new PdfString($"{zauber.Manifestation.Beschreibung}");
-                fields[$"Beschreibung{i}"].Value = new PdfString($"{zauber.Beschreibung}");
+                fields.Set($"Name{i}", $"{zauber.Name}");
+                fields.Set($"Seite{i}", $"{zauber.Seite}");
+                fields.Set($"LaunenDerMagie{i}", $"{string.Join(", ", zauber.LaunenDerMagie)}");
+                fields.Set($"Manifestation{i}", $"{zauber.Manifestation.Beschreibung}");
+                fields.Set($"Beschreibung{i}", $"{zauber.Beschreibung}");
             }
         }
 
         public static MemoryStream ErzeugeKlerikerBogen(Kleriker kleriker)
         {
-            var assembly = typeof(PdfCreator).Assembly;
-            using var klerikerBogen = assembly.GetManifestResourceStream("DccCharCreator.pdf.Resources.DCC_Kleriker_ausfüllbar.pdf");
-            using var pdf = PdfReader.Open(klerikerBogen);
-            SetNeedAppearances(pdf);
+            using var pdf = OpenTemplate("DCC_Kleriker_ausfüllbar.pdf");
 
-            FillKleriker(kleriker, pdf.AcroForm);
+            FillKleriker(kleriker, pdf.AcroForm!);
 
             var stream = new MemoryStream();
             pdf.Save(stream, false);
@@ -184,26 +176,23 @@ namespace DccCharCreator.pdf
             var fields = form.Fields;
             FillBase(fields, kleriker);
 
-            fields["Klasse"].Value = new PdfString("Kleriker");
-            fields["Zauberwurf"].Value = new PdfString(kleriker.Zauberstufe.ToString());
+            fields.Set("Klasse", "Kleriker");
+            fields.Set("Zauberwurf", kleriker.Zauberstufe.ToString());
             //Sternzeichen muss noch gesetzt werden.
 
             var i = 0;
             foreach (var zauber in kleriker.Zauberbuch)
             {
                 i++;
-                fields[$"Zauber{i}"].Value = new PdfString($"{zauber.Name} S.{zauber.Seite}\n{zauber.Manifestation.Beschreibung}");
+                fields.Set($"Zauber{i}", $"{zauber.Name} S.{zauber.Seite}\n{zauber.Manifestation.Beschreibung}");
             }
         }
 
         public static MemoryStream ErzeugeDiebBogen(Dieb dieb)
         {
-            var assembly = typeof(PdfCreator).Assembly;
-            using var diebBogen = assembly.GetManifestResourceStream("DccCharCreator.pdf.Resources.DCC_Dieb_ausfüllbar.pdf");
-            using var pdf = PdfReader.Open(diebBogen);
-            SetNeedAppearances(pdf);
+            using var pdf = OpenTemplate("DCC_Dieb_ausfüllbar.pdf");
 
-            FillDieb(dieb, pdf.AcroForm);
+            FillDieb(dieb, pdf.AcroForm!);
 
             var stream = new MemoryStream();
             pdf.Save(stream, false);
@@ -216,34 +205,31 @@ namespace DccCharCreator.pdf
             var fields = form.Fields;
             FillBase(fields, dieb);
 
-            fields["Klasse"].Value = new PdfString("Dieb");
+            fields.Set("Klasse", "Dieb");
 
-            fields["DiebGlück"].Value = new PdfString(dieb.Glückswürfel);
-            fields["DiebHinterhalt"].Value = new PdfString(dieb.HinterhältigerAngriff.ToString());
-            fields["DiebSchleichen"].Value = new PdfString(dieb.LautlosSchleichen.ToString());
-            fields["DiebSchatten"].Value = new PdfString(dieb.ImSchattenVerstecken.ToString());
-            fields["DiebKnacken"].Value = new PdfString(dieb.SchlösserKnacken.ToString());
-            fields["DiebKlettern"].Value = new PdfString(dieb.Fassadenklettern.ToString());
-            fields["DiebDiebstahl"].Value = new PdfString(dieb.Taschendiebstahl.ToString());
-            fields["DiebEntdecken"].Value = new PdfString(dieb.FallenEntdecken.ToString());
-            fields["DiebEntschärfen"].Value = new PdfString(dieb.FallenEntschärfen.ToString());
-            fields["DiebFälschen"].Value = new PdfString(dieb.UrkundeFälschen.ToString());
-            fields["DiebVerkleiden"].Value = new PdfString(dieb.Verkleiden.ToString());
-            fields["DiebSprachen"].Value = new PdfString(dieb.SprachenLesen.ToString());
-            fields["DiebGift"].Value = new PdfString(dieb.GiftMischen.ToString());
-            fields["DiebZaubern"].Value = new PdfString(dieb.ZauberVonEinerSchriftrolleWirken.ToString());
+            fields.Set("DiebGlück", dieb.Glückswürfel);
+            fields.Set("DiebHinterhalt", dieb.HinterhältigerAngriff.ToString());
+            fields.Set("DiebSchleichen", dieb.LautlosSchleichen.ToString());
+            fields.Set("DiebSchatten", dieb.ImSchattenVerstecken.ToString());
+            fields.Set("DiebKnacken", dieb.SchlösserKnacken.ToString());
+            fields.Set("DiebKlettern", dieb.Fassadenklettern.ToString());
+            fields.Set("DiebDiebstahl", dieb.Taschendiebstahl.ToString());
+            fields.Set("DiebEntdecken", dieb.FallenEntdecken.ToString());
+            fields.Set("DiebEntschärfen", dieb.FallenEntschärfen.ToString());
+            fields.Set("DiebFälschen", dieb.UrkundeFälschen.ToString());
+            fields.Set("DiebVerkleiden", dieb.Verkleiden.ToString());
+            fields.Set("DiebSprachen", dieb.SprachenLesen.ToString());
+            fields.Set("DiebGift", dieb.GiftMischen.ToString());
+            fields.Set("DiebZaubern", dieb.ZauberVonEinerSchriftrolleWirken.ToString());
 
 
         }
 
         public static MemoryStream ErzeugeKriegerBogen(Krieger krieger)
         {
-            var assembly = typeof(PdfCreator).Assembly;
-            using var kriegerBogen = assembly.GetManifestResourceStream("DccCharCreator.pdf.Resources.DCC_Krieger_ausfüllbar.pdf");
-            using var pdf = PdfReader.Open(kriegerBogen);
-            SetNeedAppearances(pdf);
+            using var pdf = OpenTemplate("DCC_Krieger_ausfüllbar.pdf");
 
-            FillKrieger(krieger, pdf.AcroForm);
+            FillKrieger(krieger, pdf.AcroForm!);
 
             var stream = new MemoryStream();
             pdf.Save(stream, false);
@@ -251,15 +237,33 @@ namespace DccCharCreator.pdf
             return stream;
         }
 
-        private static void SetNeedAppearances(PdfDocument pdf)
+        /// <summary>
+        /// Öffnet eine eingebettete PDF-Vorlage. Garantiert, dass ein AcroForm vorhanden ist
+        /// (daher ist <c>pdf.AcroForm!</c> an den Aufrufstellen sicher) und setzt NeedAppearances,
+        /// damit der PDF-Viewer die Feldinhalte selbst rendert.
+        /// </summary>
+        private static PdfDocument OpenTemplate(string resourceName)
         {
-            if (pdf.AcroForm.Elements.ContainsKey("/NeedAppearances") == false)
+            using var template = typeof(PdfCreator).Assembly.GetManifestResourceStream($"DccCharCreator.pdf.Resources.{resourceName}")
+                ?? throw new InvalidOperationException($"PDF-Vorlage '{resourceName}' nicht gefunden.");
+            var pdf = PdfReader.Open(template);
+
+            var form = pdf.AcroForm ?? throw new InvalidOperationException($"PDF-Vorlage '{resourceName}' enthält kein Formular.");
+            form.Elements["/NeedAppearances"] = new PdfBoolean(true);
+            return pdf;
+        }
+
+        private static void Set(this PdfAcroField.PdfAcroFieldCollection fields, string name, string value)
+        {
+            var field = fields[name] ?? throw new InvalidOperationException($"Formularfeld '{name}' nicht gefunden.");
+            field.Value = new PdfString(value);
+        }
+
+        private static void TrySet(this PdfAcroField.PdfAcroFieldCollection fields, string name, string value)
+        {
+            if (fields[name] is { } field)
             {
-                pdf.AcroForm.Elements.Add("/NeedAppearances", new PdfBoolean(true));
-            }
-            else
-            {
-                pdf.AcroForm.Elements["/NeedAppearances"] = new PdfBoolean(true);
+                field.Value = new PdfString(value);
             }
         }
 
@@ -268,70 +272,64 @@ namespace DccCharCreator.pdf
             var fields = form.Fields;
             FillBase(fields, krieger);
 
-            fields["Klasse"].Value = new PdfString("Krieger");
+            fields.Set("Klasse", "Krieger");
 
-            fields["KritBereichFäh"].Value = new PdfString(krieger.KritBereich);
-            fields["KritWürfelFäh"].Value = new PdfString(krieger.KritWürfel);
-            fields["PersWaffe"].Value = new PdfString();
+            fields.Set("KritBereichFäh", krieger.KritBereich);
+            fields.Set("KritWürfelFäh", krieger.KritWürfel);
+            fields.Set("PersWaffe", "");
         }
 
         private static void FillBase(PdfAcroField.PdfAcroFieldCollection fields, KlasseBase k)
         {
-            fields["Titel"].Value = new PdfString(k.Titel);
-            fields["Beruf"].Value = new PdfString(k.Beruf.Name);
-            fields["Bewegung"].Value = new PdfString(k.Bewegung);
-            fields["Stufe"].Value = new PdfString(k.Stufe.ToString());
-            fields["Erfahrung"].Value = new PdfString(k.Erfahrungspunkte);
-            fields["KritWürfel"].Value = new PdfString(k.KritWürfel);
-            fields["NahSchaden"].Value = new PdfString(k.Attribute.Stärke.Modifikator.ToString());
-            fields["RK"].Value = new PdfString(k.Rüstungsklasse.ToString());
-            fields["TP"].Value = new PdfString(k.Trefferpunkte.ToString());
-            fields["Max"].Value = new PdfString(k.Trefferpunkte.ToString());
-            fields["Ini"].Value = new PdfString(k.Initiative.ToString());
-            fields["Aktionswürfel"].Value = new PdfString(k.Aktionswürfel);
-            fields["Angriff"].Value = new PdfString(k.Angriffsmodifikator);
-            fields["KritTabelle"].Value = new PdfString(k.KritTabelle);
-            fields["ModStä"].Value = new PdfString(k.Attribute.Stärke.Modifikator.ToString());
-            fields["Stä"].Value = new PdfString(k.Attribute.Stärke.Value.ToString());
-            fields["ModGes"].Value = new PdfString(k.Attribute.Geschicklichkeit.Modifikator.ToString());
-            fields["Ges"].Value = new PdfString(k.Attribute.Geschicklichkeit.Value.ToString());
-            fields["Aus"].Value = new PdfString(k.Attribute.Ausdauer.Value.ToString());
-            fields["ModAus"].Value = new PdfString(k.Attribute.Ausdauer.Modifikator.ToString());
-            fields["Per"].Value = new PdfString(k.Attribute.Persönlichkeit.Value.ToString());
-            fields["ModPer"].Value = new PdfString(k.Attribute.Persönlichkeit.Modifikator.ToString());
-            fields["Glü"].Value = new PdfString(k.Attribute.Glück.Value.ToString());
-            fields["ModGlü"].Value = new PdfString(k.Attribute.Glück.Modifikator.ToString());
-            fields["Int"].Value = new PdfString(k.Attribute.Intelligenz.Value.ToString());
-            fields["ModInt"].Value = new PdfString(k.Attribute.Intelligenz.Modifikator.ToString());
-            fields["NahAngriff"].Value = new PdfString(k.Attribute.Stärke.Modifikator.ToString());
-            fields["FernSchaden"].Value = new PdfString("");
-            fields["FernAngriff"].Value = new PdfString(k.Attribute.Geschicklichkeit.Modifikator.ToString());
-            fields["RefRW"].Value = new PdfString(k.Reflexe.ToString());
-            fields["ZähRW"].Value = new PdfString(k.Zähigkeit.ToString());
-            fields["WillRW"].Value = new PdfString(k.Willenskraft.ToString());
-            fields["Glückswurf"].Value = new PdfString(k.Attribute.Glück.Modifikator.ToString());
-            fields["Sprachen"].Value = new PdfString(string.Join('\n', k.Sprachen));
-            fields["Gesinnung"].Value = new PdfString(k.Gesinnung.ToString());
-            fields["Waffen"].Value = new PdfString($"{k.Beruf.Startwaffe} ({k.Beruf.Schaden})");
-            fields["Ausrüstung"].Value = new PdfString($"{k.Beruf.Handelsware}\n{k.Ausrüstung.Gegenstand} ({k.Ausrüstung.Preis})");
-            fields["Schätze"].Value = new PdfString(k.Startkapital);
-            if (fields["Notizen"] != null)
-            {
-                fields["Notizen"].Value = new PdfString($"{k.Geburtszeichen.Name}: {k.Geburtszeichen.Schicksalswurf} ({k.Geburtszeichen.Bonus})");
-            }
+            fields.Set("Titel", k.Titel);
+            fields.Set("Beruf", k.Beruf.Name);
+            fields.Set("Bewegung", k.Bewegung);
+            fields.Set("Stufe", k.Stufe.ToString());
+            fields.Set("Erfahrung", k.Erfahrungspunkte);
+            fields.Set("KritWürfel", k.KritWürfel);
+            fields.Set("NahSchaden", k.Attribute.Stärke.Modifikator.ToString());
+            fields.Set("RK", k.Rüstungsklasse.ToString());
+            fields.Set("TP", k.Trefferpunkte.ToString());
+            fields.Set("Max", k.Trefferpunkte.ToString());
+            fields.Set("Ini", k.Initiative.ToString());
+            fields.Set("Aktionswürfel", k.Aktionswürfel);
+            fields.Set("Angriff", k.Angriffsmodifikator);
+            fields.Set("KritTabelle", k.KritTabelle);
+            fields.Set("ModStä", k.Attribute.Stärke.Modifikator.ToString());
+            fields.Set("Stä", k.Attribute.Stärke.Value.ToString());
+            fields.Set("ModGes", k.Attribute.Geschicklichkeit.Modifikator.ToString());
+            fields.Set("Ges", k.Attribute.Geschicklichkeit.Value.ToString());
+            fields.Set("Aus", k.Attribute.Ausdauer.Value.ToString());
+            fields.Set("ModAus", k.Attribute.Ausdauer.Modifikator.ToString());
+            fields.Set("Per", k.Attribute.Persönlichkeit.Value.ToString());
+            fields.Set("ModPer", k.Attribute.Persönlichkeit.Modifikator.ToString());
+            fields.Set("Glü", k.Attribute.Glück.Value.ToString());
+            fields.Set("ModGlü", k.Attribute.Glück.Modifikator.ToString());
+            fields.Set("Int", k.Attribute.Intelligenz.Value.ToString());
+            fields.Set("ModInt", k.Attribute.Intelligenz.Modifikator.ToString());
+            fields.Set("NahAngriff", k.Attribute.Stärke.Modifikator.ToString());
+            fields.Set("FernSchaden", "");
+            fields.Set("FernAngriff", k.Attribute.Geschicklichkeit.Modifikator.ToString());
+            fields.Set("RefRW", k.Reflexe.ToString());
+            fields.Set("ZähRW", k.Zähigkeit.ToString());
+            fields.Set("WillRW", k.Willenskraft.ToString());
+            fields.Set("Glückswurf", k.Attribute.Glück.Modifikator.ToString());
+            fields.Set("Sprachen", string.Join('\n', k.Sprachen));
+            fields.Set("Gesinnung", k.Gesinnung.ToString());
+            fields.Set("Waffen", $"{k.Beruf.Startwaffe} ({k.Beruf.Schaden})");
+            fields.Set("Ausrüstung", $"{k.Beruf.Handelsware}\n{k.Ausrüstung.Gegenstand} ({k.Ausrüstung.Preis})");
+            fields.Set("Schätze", k.Startkapital);
+            fields.TrySet("Notizen", $"{k.Geburtszeichen.Name}: {k.Geburtszeichen.Schicksalswurf} ({k.Geburtszeichen.Bonus})");
         }
 
         public static MemoryStream ErzeugeNullerBogen(Character[] c)
         {
-            var assembly = typeof(PdfCreator).Assembly;
-            using var nullerBogen = assembly.GetManifestResourceStream("DccCharCreator.pdf.Resources.Null_4.pdf");
-            using var pdf = PdfReader.Open(nullerBogen);
-            SetNeedAppearances(pdf);
+            using var pdf = OpenTemplate("Null_4.pdf");
 
-            DrawNullCharacter(c[0], pdf.AcroForm, 1);
-            DrawNullCharacter(c[1], pdf.AcroForm, 2);
-            DrawNullCharacter(c[2], pdf.AcroForm, 3);
-            DrawNullCharacter(c[3], pdf.AcroForm, 4);
+            DrawNullCharacter(c[0], pdf.AcroForm!, 1);
+            DrawNullCharacter(c[1], pdf.AcroForm!, 2);
+            DrawNullCharacter(c[2], pdf.AcroForm!, 3);
+            DrawNullCharacter(c[3], pdf.AcroForm!, 4);
 
             var stream = new MemoryStream();
             pdf.Save(stream, false);
@@ -342,31 +340,31 @@ namespace DccCharCreator.pdf
         private static void DrawNullCharacter(Character c, PdfAcroForm form, int character)
         {
             var fields = form.Fields;
-            fields[$"Beruf{character}"].Value = new PdfString(c.Beruf.Name);
-            fields[$"Stufe{character}"].Value = new PdfString("0");
-            fields[$"Ep{character}"].Value = new PdfString("0");
-            fields[$"St{character}"].Value = new PdfString(c.Attribute.Stärke.Value.ToString());
-            fields[$"StMod{character}"].Value = new PdfString(c.Attribute.Stärke.Modifikator.ToString());
-            fields[$"Ge{character}"].Value = new PdfString(c.Attribute.Geschicklichkeit.Value.ToString());
-            fields[$"GeMod{character}"].Value = new PdfString(c.Attribute.Geschicklichkeit.Modifikator.ToString());
-            fields[$"Au{character}"].Value = new PdfString(c.Attribute.Ausdauer.Value.ToString());
-            fields[$"AuMod{character}"].Value = new PdfString(c.Attribute.Ausdauer.Modifikator.ToString());
-            fields[$"Pe{character}"].Value = new PdfString(c.Attribute.Persönlichkeit.Value.ToString());
-            fields[$"PeMod{character}"].Value = new PdfString(c.Attribute.Persönlichkeit.Modifikator.ToString());
-            fields[$"In{character}"].Value = new PdfString(c.Attribute.Intelligenz.Value.ToString());
-            fields[$"InMod{character}"].Value = new PdfString(c.Attribute.Intelligenz.Modifikator.ToString());
-            fields[$"Gl{character}"].Value = new PdfString(c.Attribute.Glück.Value.ToString());
-            fields[$"GlMod{character}"].Value = new PdfString(c.Attribute.Glück.Modifikator.ToString());
-            fields[$"R{character}"].Value = new PdfString(c.Reflexe);
-            fields[$"Z{character}"].Value = new PdfString(c.Zähigkeit);
-            fields[$"W{character}"].Value = new PdfString(c.Willenskraft);
-            fields[$"TpMax{character}"].Value = new PdfString(c.Trefferpunkte.ToString());
-            fields[$"TpCur{character}"].Value = new PdfString(c.Trefferpunkte.ToString());
-            fields[$"Rk{character}"].Value = new PdfString(c.Rüstungsklasse.ToString());
-            fields[$"KampfZ1_{character}"].Value = new PdfString($"{c.Beruf.Startwaffe} ({c.Beruf.Schaden})");
-            fields[$"Notizen{character}"].Value = new PdfString(c.Beruf.Rassenvorteile());
-            fields[$"Ausruestung{character}"].Value = new PdfString($"{c.Beruf.Handelsware}\n{c.Ausrüstung.Gegenstand} {c.Ausrüstung.Preis}\n{c.Startkapital}");
-            fields[$"BesFaehigk{character}"].Value = new PdfString($"{c.Geburtszeichen.Name}: {c.Geburtszeichen.Schicksalswurf} ({c.Geburtszeichen.Bonus})");
+            fields.Set($"Beruf{character}", c.Beruf.Name);
+            fields.Set($"Stufe{character}", "0");
+            fields.Set($"Ep{character}", "0");
+            fields.Set($"St{character}", c.Attribute.Stärke.Value.ToString());
+            fields.Set($"StMod{character}", c.Attribute.Stärke.Modifikator.ToString());
+            fields.Set($"Ge{character}", c.Attribute.Geschicklichkeit.Value.ToString());
+            fields.Set($"GeMod{character}", c.Attribute.Geschicklichkeit.Modifikator.ToString());
+            fields.Set($"Au{character}", c.Attribute.Ausdauer.Value.ToString());
+            fields.Set($"AuMod{character}", c.Attribute.Ausdauer.Modifikator.ToString());
+            fields.Set($"Pe{character}", c.Attribute.Persönlichkeit.Value.ToString());
+            fields.Set($"PeMod{character}", c.Attribute.Persönlichkeit.Modifikator.ToString());
+            fields.Set($"In{character}", c.Attribute.Intelligenz.Value.ToString());
+            fields.Set($"InMod{character}", c.Attribute.Intelligenz.Modifikator.ToString());
+            fields.Set($"Gl{character}", c.Attribute.Glück.Value.ToString());
+            fields.Set($"GlMod{character}", c.Attribute.Glück.Modifikator.ToString());
+            fields.Set($"R{character}", c.Reflexe);
+            fields.Set($"Z{character}", c.Zähigkeit);
+            fields.Set($"W{character}", c.Willenskraft);
+            fields.Set($"TpMax{character}", c.Trefferpunkte.ToString());
+            fields.Set($"TpCur{character}", c.Trefferpunkte.ToString());
+            fields.Set($"Rk{character}", c.Rüstungsklasse.ToString());
+            fields.Set($"KampfZ1_{character}", $"{c.Beruf.Startwaffe} ({c.Beruf.Schaden})");
+            fields.Set($"Notizen{character}", c.Beruf.Rassenvorteile());
+            fields.Set($"Ausruestung{character}", $"{c.Beruf.Handelsware}\n{c.Ausrüstung.Gegenstand} {c.Ausrüstung.Preis}\n{c.Startkapital}");
+            fields.Set($"BesFaehigk{character}", $"{c.Geburtszeichen.Name}: {c.Geburtszeichen.Schicksalswurf} ({c.Geburtszeichen.Bonus})");
         }
     }
 }
