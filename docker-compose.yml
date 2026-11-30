@@ -1,0 +1,17 @@
+# Betrieb auf dem Server:
+#   docker compose pull && docker compose up -d
+services:
+  dcc:
+    image: ghcr.io/stesinger/dcc-char-creator:latest
+    container_name: dcc-char-creator
+    restart: unless-stopped
+    # Nur lokal erreichbar; Caddy auf dem Host leitet per reverse_proxy localhost:8080 weiter.
+    # Läuft Caddy selbst in Docker: "ports" entfernen, beide Container in ein gemeinsames
+    # Netzwerk hängen und in Caddy "reverse_proxy dcc-char-creator:8080" verwenden.
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - dcc-persisted:/app/persisted
+
+volumes:
+  dcc-persisted:
