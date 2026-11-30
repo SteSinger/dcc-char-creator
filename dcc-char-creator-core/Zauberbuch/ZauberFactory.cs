@@ -8,7 +8,7 @@ namespace DccCharCreator.core.Zauberbuch
 {
     public class ZauberFactory(IWürfelFactory würfelFactory)
     {
-        private readonly IWürfelFactory würfelFactory = würfelFactory;
+        private readonly IWürfelFactory _würfelFactory = würfelFactory;
 
         public IList<Zauber> ZauberkundigenZauberErstellen(int stufe, int glueckMod, int intelligenz, Random random)
         {
@@ -17,7 +17,7 @@ namespace DccCharCreator.core.Zauberbuch
                 throw new ArgumentOutOfRangeException(nameof(stufe), "Muss zwischen 1 und 10 liegen.");
             }
 
-            Zauber zauberErstellen(ZauberTemplate zt) => new(zt)
+            Zauber ZauberErstellen(ZauberTemplate zt) => new(zt)
             {
                 LaunenDerMagie = CreateLaunenDerMagie(glueckMod),
                 Manifestation = GetManifestation(zt)
@@ -25,46 +25,46 @@ namespace DccCharCreator.core.Zauberbuch
 
             var anzahlZauber = AnzahlZauberkundigenZauber(stufe, intelligenz);
             var zg1 = Shuffle(ZauberTemplate.Get(Zaubertyp.Zauberkundigenzauber, 1), random);
-            var zauberGrad1 = zg1.Select(zauberErstellen).Take(anzahlZauber.Stufe1).ToList();
+            var zauberGrad1 = zg1.Select(ZauberErstellen).Take(anzahlZauber.Stufe1).ToList();
 
             // Anrufung und Pakt zählen als ein Zauber
             var patron = zauberGrad1.Where(x => x.Wurf == 1 || x.Wurf == 14).Sum(x => x.Wurf);
             if (patron == 1)
             {
-                zauberGrad1.Add(zg1.Where(x => x.Wurf == 14).Select(zauberErstellen).First());
+                zauberGrad1.Add(zg1.Where(x => x.Wurf == 14).Select(ZauberErstellen).First());
             }
             else if (patron == 14)
             {
-                zauberGrad1.Add(zg1.Where(x => x.Wurf == 1).Select(zauberErstellen).First());
+                zauberGrad1.Add(zg1.Where(x => x.Wurf == 1).Select(ZauberErstellen).First());
             }
             else if (patron == 15)
             {
-                zauberGrad1.Add(zg1.Skip(zauberGrad1.Count).Select(zauberErstellen).First());
+                zauberGrad1.Add(zg1.Skip(zauberGrad1.Count).Select(ZauberErstellen).First());
             }
             else if (zauberGrad1.Any(x => x.Wurf == 27)) // Patronzauber ohne Patron. Ein neuer Zauber wird gewürfelt
             {
-                var neuerZauber = zg1.Skip(zauberGrad1.Count).Select(zauberErstellen).First();
+                var neuerZauber = zg1.Skip(zauberGrad1.Count).Select(ZauberErstellen).First();
                 if (neuerZauber.Wurf == 1)
                 {
-                    zauberGrad1.Add(zg1.Where(x => x.Wurf == 14).Select(zauberErstellen).First());
+                    zauberGrad1.Add(zg1.Where(x => x.Wurf == 14).Select(ZauberErstellen).First());
                 }
                 else if (neuerZauber.Wurf == 14)
                 {
-                    zauberGrad1.Add(zg1.Where(x => x.Wurf == 1).Select(zauberErstellen).First());
+                    zauberGrad1.Add(zg1.Where(x => x.Wurf == 1).Select(ZauberErstellen).First());
                 }
                 zauberGrad1.Add(neuerZauber);
 
                 zauberGrad1 = zauberGrad1.Where(x => x.Wurf != 27).ToList();
             }
 
-            var grad2bis5 = Enumerable.Range(2, 4).SelectMany(x => Shuffle(ZauberTemplate.Get(Zaubertyp.Zauberkundigenzauber, x), random).Where(x => x.Wurf != 99 || patron > 0  ).Select(zauberErstellen).Take(anzahlZauber[x])).ToList();
+            var grad2Bis5 = Enumerable.Range(2, 4).SelectMany(x => Shuffle(ZauberTemplate.Get(Zaubertyp.Zauberkundigenzauber, x), random).Where(x => x.Wurf != 99 || patron > 0  ).Select(ZauberErstellen).Take(anzahlZauber[x])).ToList();
 
-            return zauberGrad1.Concat(grad2bis5).ToList();
+            return zauberGrad1.Concat(grad2Bis5).ToList();
         }
 
         public IList<Zauber> ElfenZauberErstellen(int stufe, int intelligenz, Random random)
         {
-            Zauber zauberErstellen(ZauberTemplate zt) =>
+            Zauber ZauberErstellen(ZauberTemplate zt) =>
                 new(zt)
                 {
                     LaunenDerMagie = CreateLaunenDerMagie(0), // Glück wird erstmal nicht angerechnet bei Elfen. Das Regelwerk ist da nicht ganz eindeutig.
@@ -79,11 +79,11 @@ namespace DccCharCreator.core.Zauberbuch
 
             var anzahlZauber = AnzahlElfZauber(stufe, intelligenz);
             var zg1 = Shuffle(ZauberTemplate.Get(Zaubertyp.Zauberkundigenzauber, 1), random);
-            var patronZauber = zg1.Where(x => x.Wurf == 1 || x.Wurf == 14).Select(zauberErstellen);
-            var zauberGrad1 = zg1.Where(x => x.Wurf != 1 && x.Wurf != 14).Select(zauberErstellen).Take(anzahlZauber.Stufe1);
-            var grad2bis5 = Enumerable.Range(2, 4).SelectMany(x => Shuffle(ZauberTemplate.Get(Zaubertyp.Zauberkundigenzauber, x), random).Select(zauberErstellen).Take(anzahlZauber[x])).ToList();
+            var patronZauber = zg1.Where(x => x.Wurf == 1 || x.Wurf == 14).Select(ZauberErstellen);
+            var zauberGrad1 = zg1.Where(x => x.Wurf != 1 && x.Wurf != 14).Select(ZauberErstellen).Take(anzahlZauber.Stufe1);
+            var grad2Bis5 = Enumerable.Range(2, 4).SelectMany(x => Shuffle(ZauberTemplate.Get(Zaubertyp.Zauberkundigenzauber, x), random).Select(ZauberErstellen).Take(anzahlZauber[x])).ToList();
 
-            return patronZauber.Concat(zauberGrad1).Concat(grad2bis5).ToList();
+            return patronZauber.Concat(zauberGrad1).Concat(grad2Bis5).ToList();
         }
 
         public IList<Zauber> KlerikerZauberErstellen(int stufe, int glueck, bool launenDerMagie, Random random)
@@ -93,7 +93,7 @@ namespace DccCharCreator.core.Zauberbuch
                 throw new ArgumentOutOfRangeException(nameof(stufe), "Muss zwischen 1 und 10 liegen.");
             }
 
-            Zauber zauberErstellen(ZauberTemplate x)
+            Zauber ZauberErstellen(ZauberTemplate x)
             {
                 var zauber = new Zauber(x)
                 {
@@ -111,7 +111,7 @@ namespace DccCharCreator.core.Zauberbuch
             }
 
             var anzahlZauber = AnzahlKlerikerZauber(stufe);
-            return Enumerable.Range(1, 5).SelectMany(x => Shuffle(ZauberTemplate.Get(Zaubertyp.Klerikerzauber, x), random).Select(zauberErstellen).Take(anzahlZauber[x])).ToList();
+            return Enumerable.Range(1, 5).SelectMany(x => Shuffle(ZauberTemplate.Get(Zaubertyp.Klerikerzauber, x), random).Select(ZauberErstellen).Take(anzahlZauber[x])).ToList();
         }
 
         private static ZauberProStufe AnzahlElfZauber(int stufe, int intelligenz)
@@ -221,7 +221,7 @@ namespace DccCharCreator.core.Zauberbuch
 
         private IList<LauneDerMagie> CreateLaunenDerMagie(int glueckMod)
         {
-            var wurf = würfelFactory.W100.Würfeln() + glueckMod * 10;
+            var wurf = _würfelFactory.W100.Würfeln() + glueckMod * 10;
             wurf = Math.Clamp(wurf, 1, 100);
             var launen = new List<LauneDerMagie>(3)
             {
@@ -242,7 +242,7 @@ namespace DccCharCreator.core.Zauberbuch
 
         private IList<LauneDerMagie> CreateLaunenDerMagie100(int glueck)
         {
-            var wurf = würfelFactory._4W20.Würfeln() + glueck * 10;
+            var wurf = _würfelFactory._4W20.Würfeln() + glueck * 10;
             wurf = Math.Clamp(wurf, 1, 100);
             var launen = new List<LauneDerMagie>(3)
             {
@@ -268,13 +268,13 @@ namespace DccCharCreator.core.Zauberbuch
             var index = manifestationen.Count switch
             {
                 1 => 1,
-                3 => würfelFactory.W3.Würfeln(),
-                4 => würfelFactory.W4.Würfeln(),
-                5 => würfelFactory.W5.Würfeln(),
-                6 => würfelFactory.W6.Würfeln(),
-                8 => würfelFactory.W8.Würfeln(),
-                10 => würfelFactory.W10.Würfeln(),
-                11 => würfelFactory.W11.Würfeln(),
+                3 => _würfelFactory.W3.Würfeln(),
+                4 => _würfelFactory.W4.Würfeln(),
+                5 => _würfelFactory.W5.Würfeln(),
+                6 => _würfelFactory.W6.Würfeln(),
+                8 => _würfelFactory.W8.Würfeln(),
+                10 => _würfelFactory.W10.Würfeln(),
+                11 => _würfelFactory.W11.Würfeln(),
                 _ => throw new Exception(manifestationen.Count.ToString(CultureInfo.InvariantCulture))
             };
             return manifestationen[index - 1];
@@ -283,11 +283,11 @@ namespace DccCharCreator.core.Zauberbuch
         public static List<T> Shuffle<T>(List<T> l, Random random)
         {
             var list = new List<T>(l);
-            int n = list.Count;
+            var n = list.Count;
             while (n > 1)
             {
                 n--;
-                int k = random.Next(n + 1);
+                var k = random.Next(n + 1);
                 (list[n], list[k]) = (list[k], list[n]);
             }
 
@@ -302,10 +302,7 @@ namespace DccCharCreator.core.Zauberbuch
             public int Stufe4 = s4;
             public int Stufe5 = s5;
 
-            public readonly int this[int stufe]
-            {
-                get => stufe switch { 1 => Stufe1, 2 => Stufe2, 3 => Stufe3, 4 => Stufe4, 5 => Stufe5, _ => throw new IndexOutOfRangeException() };
-            }
+            public readonly int this[int stufe] => stufe switch { 1 => Stufe1, 2 => Stufe2, 3 => Stufe3, 4 => Stufe4, 5 => Stufe5, _ => throw new IndexOutOfRangeException() };
         }
     }
 }

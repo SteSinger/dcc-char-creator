@@ -9,10 +9,10 @@ namespace DccCharCreator.core.Zauberbuch
         public string Beschreibung { get; set; } = string.Empty;
 
         private const string FileName = "launendermagie.xml";
-        private static readonly Lazy<Dictionary<int, LauneDerMagie>> launen = new(Load);
+        private static readonly Lazy<Dictionary<int, LauneDerMagie>> Launen = new(Load);
         public static LauneDerMagie Get(int wurf)
         {
-            return launen.Value[wurf];
+            return Launen.Value[wurf];
         }
 
         public static Dictionary<int, LauneDerMagie> Load()

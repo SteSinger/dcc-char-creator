@@ -4,8 +4,8 @@ namespace DccCharCreator.web.Models
 {
     public class CharacterViewModel
     {
-        public Character[] Characters { get; set; }
+        public required Character[] Characters { get; init; }
 
-        public int Seed { get; set; }
+        public required int Seed { get; init; }
     }
 }

@@ -4,7 +4,7 @@
     {
         public Krieger(int seed, int charakterNummer, int stufe, Gesinnung gesinnung) : base(seed, charakterNummer, stufe, 12, gesinnung)
         {
-            var startGold = wf.W(12, 5) + stufe switch
+            var startGold = Wf.W(12, 5) + stufe switch
             {
                 1 => 0,
                 2 => 500,
@@ -83,7 +83,7 @@
                 (_, _) => ""
             };
 
-        private string[] KritBereicheLookup = ["19-20", "19-20", "19-20", "19-20", "18-20", "18-20", "18-20", "18-20", "17-20", "17-20"];
+        private string[] _kritBereicheLookup = ["19-20", "19-20", "19-20", "19-20", "18-20", "18-20", "18-20", "18-20", "17-20", "17-20"];
         protected override string KritWürfelLookup(int stufe) => stufe switch
         {
             1 => "1W12",
@@ -145,6 +145,6 @@
             _ => ""
         };
 
-        public string KritBereich => KritBereicheLookup[Stufe];
+        public string KritBereich => _kritBereicheLookup[Stufe];
     }
 }

@@ -6,11 +6,11 @@
         {
             Sprachen.Add("Rotwelsch");
 
-            var startGold = wf.W(10, 3) + stufe switch
+            var startGold = Wf.W(10, 3) + stufe switch
             {
                 1 => 0,
-                2 => wf.W(6, 1) * 100,
-                _ => wf.W(6, 3) * 100,
+                2 => Wf.W(6, 1) * 100,
+                _ => Wf.W(6, 3) * 100,
             };
 
             Startkapital = $"{startGold} GM";

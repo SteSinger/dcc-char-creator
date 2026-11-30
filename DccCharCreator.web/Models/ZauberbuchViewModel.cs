@@ -5,10 +5,10 @@ namespace DccCharCreator.web.Models
 {
     public class ZauberbuchViewModel
     {
-        public int Glueck { get; set; }
-        public int Intelligenz { get; set; }
-        public int Stufe { get; set; }
-        public IList<Zauber> Zauberbuch { get; set; }
-        public Klasse Klasse { get; set; }
+        public required int Glueck { get; init; }
+        public required int Intelligenz { get; init; }
+        public required int Stufe { get; init; }
+        public required IList<Zauber> Zauberbuch { get; init; }
+        public required Klasse Klasse { get; init; }
     }
 }

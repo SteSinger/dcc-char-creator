@@ -13,8 +13,8 @@ namespace DccCharCreator.core.CharacterData
         public string Schicksalswurf { get; set; } = string.Empty;
         public int Bonus { get; set; }
 
-        private const string fileName = "geburtszeichen.xml";
-        private static Lazy<Dictionary<int, Geburtszeichen>> GeburtszeichenDict = new(Load);
+        private const string FileName = "geburtszeichen.xml";
+        private static Lazy<Dictionary<int, Geburtszeichen>> _geburtszeichenDict = new(Load);
 
         public Geburtszeichen()
         {
@@ -30,12 +30,12 @@ namespace DccCharCreator.core.CharacterData
 
         public static Geburtszeichen Random(IW30 dice, int bonus)
         {
-            return new Geburtszeichen(GeburtszeichenDict.Value[dice.Würfeln()], bonus);
+            return new Geburtszeichen(_geburtszeichenDict.Value[dice.Würfeln()], bonus);
         }
 
         public static Dictionary<int, Geburtszeichen> Load()
         {
-            return Serializer.Load<Geburtszeichen>(fileName, Validate, x => x.Wurf);
+            return Serializer.Load<Geburtszeichen>(FileName, Validate, x => x.Wurf);
         }
 
         private static void Validate(Dictionary<int, Geburtszeichen> result)
@@ -56,7 +56,7 @@ namespace DccCharCreator.core.CharacterData
 
         public static void Save(List<Geburtszeichen> geburtszeichen)
         {
-            Serializer.Save(fileName, geburtszeichen);
+            Serializer.Save(FileName, geburtszeichen);
         }
 
         public override string ToString()

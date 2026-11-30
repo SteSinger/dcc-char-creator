@@ -55,7 +55,7 @@ namespace DccCharCreator.pdf
             FillBase(fields, halbling);
 
             fields["Klasse"].Value = new PdfString("Halbling");
-            fields["Schleichen"].Value = new PdfString(halbling.schleichenVerstecken.ToString());
+            fields["Schleichen"].Value = new PdfString(halbling.SchleichenVerstecken.ToString());
             
         }
 

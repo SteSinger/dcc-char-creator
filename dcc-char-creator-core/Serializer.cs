@@ -10,7 +10,7 @@ namespace DccCharCreator.core
 {
     public abstract class Serializer
     {
-        public static string BasePath { get; set; } = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
+        private static string BasePath { get; } = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
 
         public static Dictionary<int, T> Load<T>(string fileName, Action<Dictionary<int, T>> validate, Func<T, int> index)
         {

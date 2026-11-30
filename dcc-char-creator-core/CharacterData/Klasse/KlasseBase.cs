@@ -10,8 +10,8 @@ namespace DccCharCreator.core.CharacterData.Klasse
 
         protected Random Random { get; set; }
 
-        public int Trefferpunkte { get { return trefferpunkte + Character.Trefferpunkte; } }
-        private readonly int trefferpunkte;
+        public int Trefferpunkte => _trefferpunkte + Character.Trefferpunkte;
+        private readonly int _trefferpunkte;
 
         public string Bewegung => Beruf.Rasse switch
         {
@@ -22,15 +22,15 @@ namespace DccCharCreator.core.CharacterData.Klasse
 
         public List<string> Sprachen { get; } = ["Gemeinsprache"];
 
-        public Attribute Attribute { get { return Character.Attribute; } }
+        public Attribute Attribute => Character.Attribute;
 
-        public Beruf Beruf { get { return Character.Beruf; } }
+        public Beruf Beruf => Character.Beruf;
 
-        public Geburtszeichen Geburtszeichen { get { return Character.Geburtszeichen; } }
+        public Geburtszeichen Geburtszeichen => Character.Geburtszeichen;
 
-        public Ausrüstung Ausrüstung { get { return Character.Ausrüstung; } }
+        public Ausrüstung Ausrüstung => Character.Ausrüstung;
 
-        public virtual string Startkapital { get => $"{startkapital} {Character.Startkapital}"; protected set => startkapital = value; }
+        public string Startkapital { get => $"{_startkapital} {Character.Startkapital}"; protected init => _startkapital = value; }
 
         public string Erfahrungspunkte => Stufe switch
         {
@@ -72,8 +72,8 @@ namespace DccCharCreator.core.CharacterData.Klasse
 
         public int Stufe { get; }
 
-        internal WürfelFunktionen wf;
-        private string startkapital = string.Empty;
+        internal WürfelFunktionen Wf;
+        private string _startkapital = string.Empty;
 
         public Gesinnung Gesinnung { get; }
 
@@ -95,19 +95,19 @@ namespace DccCharCreator.core.CharacterData.Klasse
 
             Random = new Random(seed);
             var factory = new CharacterFactory(Random);
-            for (int i = 1; i <= charakterNummer; i++)
+            for (var i = 1; i <= charakterNummer; i++)
             {
                 Character = factory.Default();
             }
 
             Stufe = Math.Clamp(stufe, 1, 10);
 
-            wf = new WürfelFunktionen(Random);
-            trefferpunkte = wf.W(trefferwürfel, stufe);
+            Wf = new WürfelFunktionen(Random);
+            _trefferpunkte = Wf.W(trefferwürfel, stufe);
             Gesinnung = gesinnung;
 
             var intMod = Character!.Attribute.Intelligenz.Modifikator;
-            for (int i = 1; i <= intMod; i++)
+            for (var i = 1; i <= intMod; i++)
             {
                 Sprachen.Add($"zusätzliche Sprache {i}");
             }

@@ -13,7 +13,7 @@ namespace DccCharCreator.core.CharacterData.Klasse
 
             Zauberbuch = zauberFactory.KlerikerZauberErstellen(stufe, Character.Attribute.Glück.Modifikator, false, Random);
 
-            var startGold = base.wf.W(20, 4) + stufe switch
+            var startGold = base.Wf.W(20, 4) + stufe switch
             {
                 1 => 0,
                 2 => 400,

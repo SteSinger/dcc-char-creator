@@ -15,7 +15,7 @@ namespace DccCharCreator.web.Controllers
 
         public IActionResult Generate(int stufe, int intelligenz, int glueck, Klasse klasse)
         {
-            if(glueck < -3 || glueck > 3)
+            if(glueck is < -3 or > 3)
             {
                 return RedirectToAction(nameof(Index));
             }
@@ -24,15 +24,7 @@ namespace DccCharCreator.web.Controllers
             var würfelFactory = new WürfelFactory(random);
             var zauberFactory = new ZauberFactory(würfelFactory);
 
-            var zauberbuchVM = new ZauberbuchViewModel
-            {
-                Glueck = glueck,
-                Intelligenz = intelligenz,
-                Stufe = stufe,
-                Klasse = klasse,
-            };
-
-            zauberbuchVM.Zauberbuch = klasse switch
+            var zauberBuch = klasse switch
             {
                 Klasse.Zauberer => zauberFactory.ZauberkundigenZauberErstellen(stufe, glueck, intelligenz, random),
                 Klasse.Kleriker => zauberFactory.KlerikerZauberErstellen(stufe, glueck, false, random),
@@ -40,8 +32,17 @@ namespace DccCharCreator.web.Controllers
                 Klasse.Elf => zauberFactory.ElfenZauberErstellen(stufe, intelligenz, random),
                 _ => throw new ArgumentOutOfRangeException(nameof(klasse))
             };
-
-            return View(zauberbuchVM);
+            
+            var zauberbuchVm = new ZauberbuchViewModel
+            {
+                Glueck = glueck,
+                Intelligenz = intelligenz,
+                Stufe = stufe,
+                Klasse = klasse,
+                Zauberbuch = zauberBuch
+            };
+            
+            return View(zauberbuchVm);
         }
     }
 }

@@ -6,7 +6,7 @@
         {
             Sprachen.Add($"Zwergensprache");
 
-            var startGold = wf.W(12, 5) + stufe switch
+            var startGold = Wf.W(12, 5) + stufe switch
             {
                 1 => 0,
                 2 => 700,

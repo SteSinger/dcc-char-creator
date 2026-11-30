@@ -1,24 +1,32 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace DccCharCreator.web
 {
     public class CounterMiddleware
     {
-        private static long count = 0;
+        private static long _count = 0;
 
         private readonly RequestDelegate _next;
 
-        private const string CounterFile = "counter.txt";
+        private static readonly string CounterFile = "counter.txt";
 
         static CounterMiddleware()
         {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            {
+                CounterFile = "/app/persisted/" + CounterFile;
+            }
+
             if (File.Exists(CounterFile))
             {
                 var lastLine = File.ReadLines(CounterFile).Last();
-                count = int.Parse(lastLine);
+                _count = int.Parse(lastLine);
             }
         }
 
@@ -29,21 +37,21 @@ namespace DccCharCreator.web
 
         public async Task InvokeAsync(HttpContext context)
         {
-            if (context.Request.Path.Value.Contains("Character"))
+            if (context.Request.Path.Value != null && context.Request.Path.Value.Contains("Character"))
             {
-                count++;
-                context.Items["count"] = count;
+                Interlocked.Increment(ref _count);
+                context.Items["count"] = _count;
 
                 try
                 {
-                    if (count % 100 == 0)
-                        await File.WriteAllLinesAsync(CounterFile, new[] { count.ToString() });
+                    if (_count % 100 == 0)
+                        await File.WriteAllLinesAsync(CounterFile, [_count.ToString()]);
                     else
-                        await File.AppendAllLinesAsync(CounterFile, new[] { count.ToString() });
+                        await File.AppendAllLinesAsync(CounterFile, [_count.ToString()]);
                 }
                 catch
                 {
-
+                    // ignored
                 }
             }
             

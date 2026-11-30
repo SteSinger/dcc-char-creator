@@ -6,7 +6,7 @@
         {
             Sprachen.Add($"Halblingssprache");
 
-            var startGold = wf.W(20, 3) + stufe switch
+            var startGold = Wf.W(20, 3) + stufe switch
             {
                 1 => 0,
                 2 => 250,
@@ -121,7 +121,7 @@
             _ => 0,
         };
 
-        public int schleichenVerstecken => Stufe switch
+        public int SchleichenVerstecken => Stufe switch
         {
             1 => 3,
             2 => 5,

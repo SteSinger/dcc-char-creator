@@ -4,12 +4,12 @@ namespace DccCharCreator.core.CharacterData
 {
     public class Attribute
     {
-        public Attribut Stärke { get; set; }
-        public Attribut Geschicklichkeit { get; set; }
-        public Attribut Ausdauer { get; set; }
-        public Attribut Persönlichkeit { get; set; }
-        public Attribut Intelligenz { get; set; }
-        public Attribut Glück { get; set; }
+        public Attribut Stärke { get; }
+        public Attribut Geschicklichkeit { get; }
+        public Attribut Ausdauer { get; }
+        public Attribut Persönlichkeit { get; }
+        public Attribut Intelligenz { get; }
+        public Attribut Glück { get; }
 
         public Attribute(I3W6 dice)
         {

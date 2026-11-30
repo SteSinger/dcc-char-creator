@@ -20,9 +20,9 @@ namespace DccCharCreator.core.CharacterData.Klasse
 
             var startGold = stufe switch
             {
-                1 => wf.W(12, 2),
-                2 => wf.W(12, 3) + 500,
-                _ => wf.W(12, 3) + 2000,
+                1 => Wf.W(12, 2),
+                2 => Wf.W(12, 3) + 500,
+                _ => Wf.W(12, 3) + 2000,
             };
 
             Startkapital = $"{startGold} GM";

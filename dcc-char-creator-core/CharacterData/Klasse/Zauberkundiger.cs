@@ -14,11 +14,11 @@ namespace DccCharCreator.core.CharacterData.Klasse
                 Sprachen.Add($"Magier Sprache {i}");
             }
 
-            var startGold = wf.W(10, 3) + stufe switch
+            var startGold = Wf.W(10, 3) + stufe switch
             {
                 1 => 0,
-                2 => wf.W(4, 2) * 100,
-                _ => wf.W(4, 5) * 100,
+                2 => Wf.W(4, 2) * 100,
+                _ => Wf.W(4, 5) * 100,
             };
 
             Startkapital = $"{startGold} GM";

@@ -5,11 +5,11 @@ namespace DccCharCreator.core.Würfel
 {
     internal class WürfelFunktionen
     {
-        private readonly Random random;
+        private readonly Random _random;
 
         internal WürfelFunktionen(Random random)
         {
-            this.random = random;
+            _random = random;
         }
 
         internal int W(int max, int anzahl = 1)
@@ -19,7 +19,7 @@ namespace DccCharCreator.core.Würfel
                 throw new ArgumentOutOfRangeException(nameof(anzahl));
             }
 
-            return Enumerable.Range(1, anzahl).Sum(x => random.Next(1, max + 1));
+            return Enumerable.Range(1, anzahl).Sum(x => _random.Next(1, max + 1));
         }
     }
 }

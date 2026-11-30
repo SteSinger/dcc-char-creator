@@ -4,13 +4,11 @@ using System;
 
 namespace DccCharCreator.core
 {
-    public record CharacterFactory(Random random)
+    public record CharacterFactory(Random Random)
     {
-        private readonly Random _random = random;
-
         public Character Default()
         {
-            var würfel = new WürfelFactory(_random);
+            var würfel = new WürfelFactory(Random);
             var berufWürfel = würfel.W100;
             var zeichenWürfel = würfel.W30;
             var attributWürfel = würfel._3W6;

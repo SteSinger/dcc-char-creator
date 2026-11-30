@@ -11,7 +11,7 @@ namespace DccCharCreator.core.CharacterData
         public string Gegenstand { get; set; } = string.Empty;
         public string Preis { get; set; } = string.Empty;
 
-        private const string fileName = "ausruestung.xml";
+        private const string FileName = "ausruestung.xml";
         private static readonly Lazy<Dictionary<int, Ausrüstung>> Handelswaren = new(Load());
 
         public static Ausrüstung Random(IW24 würfel)
@@ -21,7 +21,7 @@ namespace DccCharCreator.core.CharacterData
 
         public static Dictionary<int, Ausrüstung> Load()
         {
-            return Serializer.Load<Ausrüstung>(fileName, Validate, x => x.Wurf);
+            return Serializer.Load<Ausrüstung>(FileName, Validate, x => x.Wurf);
         }
 
         private static void Validate(Dictionary<int, Ausrüstung> result)
@@ -42,7 +42,7 @@ namespace DccCharCreator.core.CharacterData
 
         public static void Save(List<Ausrüstung> handelswaren)
         {
-            Serializer.Save(fileName, handelswaren);
+            Serializer.Save(FileName, handelswaren);
         }
 
         public override string ToString()
